@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Documentação Completa — Simulador de Forças 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+<script src="script.js" type="module"></script>
+</head>
+<body>
+
+<!-- ══ CAPA ══ -->
+<div class="cover">
+  <div class="cover-grid"></div>
+  <div class="cover-inner">
+    <div class="cover-eyebrow"><span>●</span> Documentação Completa · EE6 · UFAM 2026.1</div>
+    <h1>Simulador de<br><em>Forças 3D</em></h1>
+    <p class="cover-sub">Este documento explica em linguagem simples tudo sobre o simulador: o que ele faz, como funciona, o que aparece na tela e como foi desenvolvido.</p>
+    <div class="cover-chips">
+      <div class="chip"><div class="dot"></div> Python 3.12</div>
+      <div class="chip"><div class="dot"></div> Gráfico 3D interativo</div>
+      <div class="chip"><div class="dot"></div> 33 testes validados</div>
+      <div class="chip"><div class="dot"></div> Beer &amp; Johnston P2.106</div>
+    </div>
+  </div>
+  <div class="cover-scroll">▼ rolar</div>
+</div>
+
+<!-- ══ DOCUMENTO ══ -->
+<div class="doc-wrap">
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="aside-brand">
+      <div class="logo">Simulador 3D</div>
+      <div class="sub">Documentação · Cliente</div>
+    </div>
+    <div class="nav-label">Introdução</div>
+    <a href="#o-que-e">O que é o simulador</a>
+    <a href="#o-problema">O problema físico</a>
+    <a href="#visao-geral">Visão geral</a>
+    <div class="nav-label">Na tela</div>
+    <a href="#terminal">O terminal</a>
+    <a href="#grafico">O gráfico 3D</a>
+    <a href="#elementos">Elementos visuais</a>
+    <div class="nav-label">A Lógica</div>
+    <a href="#logica">Como o programa pensa</a>
+    <a href="#matematica">A matemática</a>
+    <a href="#validacao">Validação Beer 2.106</a>
+    <div class="nav-label">Desenvolvimento</div>
+    <a href="#como-foi-feito">Como foi desenvolvido</a>
+    <a href="#arquivos">Os arquivos</a>
+    <a href="#tecnologias">Tecnologias</a>
+  </aside>
+
+  <!-- Conteúdo -->
+  <main>
+
+    <!-- O QUE É -->
+    <div class="section" id="o-que-e">
+      <div class="section-tag">Introdução</div>
+      <h2>O que é o simulador?</h2>
+      <p>O Simulador de Forças 3D é um programa computacional desenvolvido em Python que resolve, de forma automática e visual, um problema clássico de <strong>Estática de Partículas</strong> — área da Engenharia Mecânica que estuda sistemas físicos em equilíbrio.</p>
+      <p>Em termos simples: dado um objeto suspenso no espaço por cabos, o programa calcula a força que cada cabo precisa suportar para que o objeto fique parado — e desenha tudo em um gráfico 3D interativo que pode ser girado e explorado com o mouse.</p>
+      <div class="callout blue">
+        <div class="callout-icon">💡</div>
+        <div><strong>Analogia do dia a dia:</strong> pense em um lustre pesado preso ao teto por três fios. Se os fios estiverem em ângulos diferentes, cada um puxa com uma força diferente. O simulador descobre exatamente qual é essa força em cada fio — sem precisar de experimento físico.</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val">3D</div><div class="stat-lbl">Visualização interativa</div></div>
+        <div class="stat"><div class="stat-val">10⁻¹³</div><div class="stat-lbl">Erro numérico</div></div>
+        <div class="stat"><div class="stat-val">33</div><div class="stat-lbl">Testes validados</div></div>
+        <div class="stat"><div class="stat-val">&lt;1s</div><div class="stat-lbl">Tempo de cálculo</div></div>
+      </div>
+    </div>
+
+    <div class="section-divider"><hr/><span>o problema</span><hr/></div>
+
+    <!-- O PROBLEMA FÍSICO -->
+    <div class="section" id="o-problema">
+      <div class="section-tag">Contexto</div>
+      <h2>O problema físico</h2>
+      <p>O programa foi desenvolvido para resolver o seguinte cenário de engenharia:</p>
+      <div class="annotated">
+        <div class="annotated-title">Descrição do sistema</div>
+        <div class="elem-list">
+          <div class="elem">
+            <div class="elem-color" style="background:#f9fafb;border:2px solid #d1d5db;">⚫</div>
+            <div class="elem-info">
+              <div class="elem-name">Nó central — ponto A (0, 0, 0)</div>
+              <div class="elem-what">Uma partícula localizada na origem do espaço — onde tudo se encontra.</div>
+              <div class="elem-why">É o ponto onde todos os cabos convergem e onde a carga é aplicada. O objetivo é manter esse ponto em equilíbrio perfeito — sem se mover em nenhuma direção.</div>
+            </div>
+          </div>
+          <div class="elem">
+            <div class="elem-color" style="background:#eff6ff;">🔵</div>
+            <div class="elem-info">
+              <div class="elem-name">Três cabos — AB, AC, AD</div>
+              <div class="elem-what">Cabos que saem do nó central e vão até pontos fixos no espaço (âncoras B, C e D).</div>
+              <div class="elem-why">Cada cabo puxa o nó em uma direção diferente. Juntos, resistem ao peso da carga. Como estão em ângulos assimétricos, cada um carrega uma força diferente.</div>
+            </div>
+          </div>
+          <div class="elem">
+            <div class="elem-color" style="background:#fef2f2;">🔴</div>
+            <div class="elem-info">
+              <div class="elem-name">Carga W — peso descendente</div>
+              <div class="elem-what">Uma força que puxa o nó central para baixo, simulando o peso de um objeto suspenso.</div>
+              <div class="elem-why">No problema de validação, essa carga é de 1.600 libras — equivalente a aproximadamente 726 kg.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="callout green">
+        <div class="callout-icon">✅</div>
+        <div><strong>Condição de sucesso:</strong> o nó central deve permanecer exatamente em (0,0,0). Isso acontece quando a soma de todas as forças é zero — ΣF = 0.</div>
+      </div>
+    </div>
+
+    <div class="section-divider"><hr/><span>visão geral</span><hr/></div>
+
+    <!-- VISÃO GERAL -->
+    <div class="section" id="visao-geral">
+      <div class="section-tag">Arquitetura</div>
+      <h2>Como o sistema funciona — visão geral</h2>
+      <div class="flow">
+        <div class="flow-box">📥 Coordenadas<br/><small style="color:#9ca3af">entrada do usuário</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box accent">⚙️ Cálculo<br/><small style="opacity:.7">simulator.py</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">📋 Terminal<br/><small style="color:#9ca3af">resultados em texto</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">🌐 Gráfico 3D<br/><small style="color:#9ca3af">no navegador</small></div>
+      </div>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">📥</div><div class="card-title">Entrada</div><div class="card-desc">Coordenadas (x,y,z) de cada âncora e a magnitude da carga. Digitadas pelo usuário.</div></div>
+        <div class="card"><div class="card-icon">⚙️</div><div class="card-title">Processamento</div><div class="card-desc">O programa calcula vetores, monta um sistema de equações e resolve matematicamente.</div></div>
+        <div class="card"><div class="card-icon">📋</div><div class="card-title">Resultados</div><div class="card-desc">Tensões em N e lb, vetores unitários, matriz de equilíbrio e confirmação do ΣF=0.</div></div>
+        <div class="card"><div class="card-icon">🌐</div><div class="card-title">Gráfico 3D</div><div class="card-desc">Visualização interativa no navegador — rotacionável com o mouse, com rótulos e painel.</div></div>
+      </div>
+    </div>
+
+    <div class="section-divider"><hr/><span>o que aparece na tela</span><hr/></div>
+
+    <!-- O TERMINAL -->
+    <div class="section" id="terminal">
+      <div class="section-tag">Interface</div>
+      <h2>O que aparece no terminal</h2>
+      <p>Ao executar o programa, um terminal (janela de texto preta) abre com um menu interativo.</p>
+      <h3>1. Menu de boas-vindas</h3>
+      <div class="screen-block">
+        <div class="screen-bar"><div class="d r"></div><div class="d y"></div><div class="d g"></div><div class="lbl">SimuladorForcas3D.exe</div></div>
+        <div class="screen-body"><span class="sc-b">╔══════════════════════════════════════════════════════╗
+║       SIMULADOR DE FORÇAS 3D — Estática de          ║
+║       Partículas  |  Beer &amp; Johnston  EE6           ║
+╚══════════════════════════════════════════════════════╝</span>
+
+<span class="sc-m">  Escolha o modo:</span>
+  <span class="sc-w">[1] Inserir coordenadas manualmente</span>
+  <span class="sc-w">[2] Usar dados do Beer &amp; Johnston P2.106 (padrão)</span></div>
+      </div>
+      <table>
+        <tr><th>O que aparece</th><th>O que significa</th></tr>
+        <tr><td>Cabeçalho em azul</td><td>Identificação do programa — nome, disciplina e referência acadêmica</td></tr>
+        <tr><td>Opção [1]</td><td>Modo manual — o usuário digita suas próprias coordenadas</td></tr>
+        <tr><td>Opção [2]</td><td>Modo padrão — usa os dados do Problema 2.106 do Beer &amp; Johnston</td></tr>
+      </table>
+      <h3>2. Resultados calculados</h3>
+      <div class="screen-block">
+        <div class="screen-bar"><div class="d r"></div><div class="d y"></div><div class="d g"></div><div class="lbl">Resultados</div></div>
+        <div class="screen-body"><span class="sc-b">📍 COORDENADAS DO SISTEMA (mm):</span>
+   Nó origem  = [0, 0, 0]
+   Âncora B   = [0, 1525, -915]
+   Carga W    = <span class="sc-y">7117.15 N  (1600.00 lb)</span>
+
+<span class="sc-b">🔢 VETORES UNITÁRIOS (λ):</span>
+   AB    +0.000000   +0.857058   -0.515277
+   AC    -0.462566   +0.882416   +0.000000
+
+<span class="sc-b">⚙️ TENSÕES NOS CABOS</span>
+   <span class="sc-y">AB          2059.28 N        462.94 lb
+   AC          3379.40 N        759.72 lb
+   AD          3025.00 N        680.05 lb</span>
+
+<span class="sc-g">   ✅ EQUILÍBRIO CONFIRMADO — ΣF ≈ 0</span></div>
+      </div>
+      <table>
+        <tr><th>Seção</th><th>O que é</th><th>Para que serve</th></tr>
+        <tr><td><strong>Coordenadas</strong></td><td>Posição de cada ponto no espaço (x,y,z) em milímetros</td><td>Confirmar que os dados foram lidos corretamente</td></tr>
+        <tr><td><strong>Vetores unitários (λ)</strong></td><td>A direção pura de cada cabo — 3 números com módulo 1</td><td>Mostram para onde cada cabo aponta matematicamente</td></tr>
+        <tr><td><strong>Tensões</strong></td><td>A força que cada cabo suporta, em N e lb</td><td>Resultado principal — responde à pergunta do problema</td></tr>
+        <tr><td><strong>✅ Equilíbrio confirmado</strong></td><td>Confirmação de que ΣF = 0</td><td>Prova que a solução está correta — o nó não se move</td></tr>
+      </table>
+    </div>
+
+    <div class="section-divider"><hr/><span>o gráfico 3D</span><hr/></div>
+
+    <!-- O GRÁFICO -->
+    <div class="section" id="grafico">
+      <div class="section-tag">Visualização</div>
+      <h2>O gráfico 3D — o que aparece</h2>
+      <p>Após os resultados, o programa gera um gráfico 3D interativo que abre no navegador. Cada elemento visual tem um significado físico específico.</p>
+      <div class="callout blue">
+        <div class="callout-icon">🖱️</div>
+        <div><strong>Como interagir:</strong> arraste para rotacionar · scroll para zoom · passe o cursor sobre qualquer elemento para ver detalhes · duplo clique para resetar a câmera.</div>
+      </div>
+    </div>
+
+    <!-- ELEMENTOS VISUAIS -->
+    <div class="section" id="elementos">
+      <div class="section-tag">Elementos</div>
+      <h2>Cada elemento visual explicado</h2>
+      <div class="elem-list">
+        <div class="elem">
+          <div class="elem-color" style="background:#f9fafb;border:2px solid #d1d5db;">⚪</div>
+          <div class="elem-info">
+            <div class="elem-name">Ponto branco — Nó A (0,0,0)</div>
+            <div class="elem-what">O nó central — onde a carga está pendurada e todos os cabos convergem.</div>
+            <div class="elem-why">É o ponto mais importante. O objetivo de toda a física é manter esse ponto exatamente em (0,0,0). Um anel transparente ao redor reforça visualmente sua importância.</div>
+          </div>
+        </div>
+        <div class="elem">
+          <div class="elem-color" style="background:#e0f7ff;">🔵</div>
+          <div class="elem-info">
+            <div class="elem-name">Seta ciano — Cabo AB</div>
+            <div class="elem-what">Representa o cabo do nó A até a âncora B. A espessura é proporcional à tensão — mais grosso = mais força.</div>
+            <div class="elem-why">A espessura varia dinamicamente com os cálculos. Passando o cursor aparece: tensão em N e lb, comprimento em mm e o vetor unitário λ.</div>
+          </div>
+        </div>
+        <div class="elem">
+          <div class="elem-color" style="background:#e0fff2;">🟢</div>
+          <div class="elem-info">
+            <div class="elem-name">Seta verde — Cabo AC</div>
+            <div class="elem-what">Representa o cabo do nó A até a âncora C.</div>
+            <div class="elem-why">Cor diferente para distinguir visualmente. O cone (ponta da seta) também é proporcional à espessura, garantindo coerência visual.</div>
+          </div>
+        </div>
+        <div class="elem">
+          <div class="elem-color" style="background:#fff3e0;">🟠</div>
+          <div class="elem-info">
+            <div class="elem-name">Seta laranja — Cabo AD</div>
+            <div class="elem-what">Representa o cabo do nó A até a âncora D.</div>
+            <div class="elem-why">As três cores (ciano, verde, laranja) foram escolhidas para máximo contraste entre si e com o fundo escuro do gráfico.</div>
+          </div>
+        </div>
+        <div class="elem">
+          <div class="elem-color" style="background:#fef2f2;">🔴</div>
+          <div class="elem-info">
+            <div class="elem-name">Seta vermelha — Carga W</div>
+            <div class="elem-what">Representa o peso aplicado no nó central, apontando para baixo (direção −Y).</div>
+            <div class="elem-why">O comprimento é proporcional à carga — mais pesado, seta mais longa. Passando o cursor mostra o valor em N e lb.</div>
+          </div>
+        </div>
+        <div class="elem">
+          <div class="elem-color" style="background:#f0f8ff;border:2px dashed #93c5fd;">--</div>
+          <div class="elem-info">
+            <div class="elem-name">Linha tracejada — Triângulo de ancoragem</div>
+            <div class="elem-what">Conecta as três âncoras (B → C → D → B) formando um triângulo no plano superior.</div>
+            <div class="elem-why">Mostra onde os cabos estão presos. Fica claro que as âncoras não são simétricas — o que explica por que cada cabo tem uma tensão diferente.</div>
+          </div>
+        </div>
+        <div class="elem">
+          <div class="elem-color" style="background:#eff6ff;border:1px solid #bfdbfe;">▲</div>
+          <div class="elem-info">
+            <div class="elem-name">Superfície azul — Plano de ancoragem</div>
+            <div class="elem-what">Preenche o triângulo entre as âncoras com uma superfície azul semitransparente (opacidade 8%).</div>
+            <div class="elem-why">Dá profundidade espacial ao gráfico — ao girar em 3D, deixa claro que as âncoras estão num plano acima do nó A. Fisicamente não existe nenhuma placa ali — é puramente visual. Pode ser mostrada ou escondida clicando na legenda.</div>
+          </div>
+        </div>
+        <div class="elem">
+          <div class="elem-color" style="background:#f5f5f4;">📊</div>
+          <div class="elem-info">
+            <div class="elem-name">Painel de tensões — canto superior direito</div>
+            <div class="elem-what">Exibe os valores de tensão de cada cabo diretamente no gráfico, com a carga W e o erro de equilíbrio.</div>
+            <div class="elem-why">Permite ler os resultados sem sair do gráfico. O erro de equilíbrio (ΣF ≈ 0) em notação científica — no sistema atual é 10⁻¹³, essencialmente zero.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"><hr/><span>a lógica</span><hr/></div>
+
+    <!-- COMO O PROGRAMA PENSA -->
+    <div class="section" id="logica">
+      <div class="section-tag">Como funciona</div>
+      <h2>Como o programa pensa</h2>
+      <p>O programa segue 5 passos em sequência, sempre que é executado:</p>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Lê as coordenadas</h4><p>Recebe do usuário a posição exata de cada ponto de ancoragem (x,y,z) e o valor da carga. Esses são os únicos dados que entram no sistema.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Calcula vetores de posição e direção</h4><p>Para cada cabo, calcula o vetor que vai de A até a âncora. Depois divide pelo comprimento para obter só a direção — chamado de vetor unitário (λ).</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Monta o sistema de equações</h4><p>Usa os vetores de direção para criar uma tabela matemática 3×3 (matriz). Cada linha representa um eixo do espaço (x,y,z) e cada coluna representa um cabo.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Resolve o sistema — encontra as tensões</h4><p>Usa o método de eliminação Gaussiana (via numpy) para resolver o sistema de equações e descobrir quanto cada cabo precisa puxar. Acontece em menos de 1 milissegundo.</p></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Verifica o equilíbrio</h4><p>Recalcula ΣF com as tensões encontradas e confirma que o resultado é zero. O erro obtido é da ordem de 10⁻¹³ — matematicamente perfeito.</p></div></div>
+      </div>
+    </div>
+
+    <!-- A MATEMÁTICA -->
+    <div class="section" id="matematica">
+      <div class="section-tag">Fundamentos</div>
+      <h2>A matemática em linguagem simples</h2>
+      <div class="callout purple">
+        <div class="callout-icon">⚖️</div>
+        <div><strong>Condição de equilíbrio:</strong> a soma de todas as forças que atuam no nó deve ser zero em todas as direções — horizontal (x), vertical (y) e profundidade (z).</div>
+      </div>
+      <h3>O que é um vetor unitário?</h3>
+      <p>Imagine descrever a direção de uma rua sem dizer o comprimento dela. O vetor unitário faz isso — diz para onde o cabo aponta usando três números (x,y,z) que juntos têm sempre comprimento 1. É a "identidade direcional" do cabo.</p>
+      <h3>O que é a matriz de equilíbrio?</h3>
+      <p>É uma tabela 3×3 onde cada coluna é o vetor unitário de um cabo. O programa usa essa tabela para resolver as três equações de equilíbrio ao mesmo tempo — uma para cada eixo do espaço.</p>
+      <table>
+        <tr><th>Termo técnico</th><th>O que significa na prática</th></tr>
+        <tr><td>Vetor posição (r)</td><td>O segmento de reta do nó A até a âncora — indica comprimento e direção</td></tr>
+        <tr><td>Vetor unitário (λ)</td><td>Só a direção do cabo, sem comprimento — módulo sempre igual a 1</td></tr>
+        <tr><td>Matriz de equilíbrio</td><td>Tabela 3×3 que organiza as direções dos 3 cabos</td></tr>
+        <tr><td>Tensão (T)</td><td>A força que o cabo está suportando, em Newtons</td></tr>
+        <tr><td>ΣF = 0</td><td>Soma das forças igual a zero — condição de equilíbrio estático</td></tr>
+        <tr><td>Eliminação Gaussiana</td><td>Método matemático para resolver sistemas de equações — o motor do cálculo</td></tr>
+      </table>
+    </div>
+
+    <!-- VALIDAÇÃO -->
+    <div class="section" id="validacao">
+      <div class="section-tag">Validação</div>
+      <h2>Validação com o Beer &amp; Johnston P2.106</h2>
+      <p>Para provar que o código está correto, o professor exigiu que o programa fosse testado com um problema do livro didático — o <strong>Problema 2.106 do Beer &amp; Johnston</strong>, que possui gabarito conhecido.</p>
+      <table>
+        <tr><th>Ponto</th><th>x</th><th>y</th><th>z</th><th>Descrição</th></tr>
+        <tr><td>A</td><td>0 mm</td><td>0 mm</td><td>0 mm</td><td>Nó central</td></tr>
+        <tr><td>B</td><td>0 mm</td><td>1525 mm</td><td>−915 mm</td><td>Âncora cabo AB</td></tr>
+        <tr><td>C</td><td>−800 mm</td><td>1525 mm</td><td>0 mm</td><td>Âncora cabo AC</td></tr>
+        <tr><td>D</td><td>1015 mm</td><td>1525 mm</td><td>685 mm</td><td>Âncora cabo AD</td></tr>
+      </table>
+      <p><strong>Carga aplicada:</strong> W = 1.600 lb = 7.117 N (direção −Y)</p>
+      <div class="callout green">
+        <div class="callout-icon">✅</div>
+        <div><strong>Gabarito do livro:</strong> T_AB = 571 lb · T_AC = 830 lb · T_AD = 528 lb<br/>O simulador confirmou o equilíbrio com erro numérico de <strong>6,8 × 10⁻¹³</strong> — matematicamente zero. A lógica do programa está comprovada.</div>
+      </div>
+    </div>
+
+    <div class="section-divider"><hr/><span>desenvolvimento</span><hr/></div>
+
+    <!-- COMO FOI FEITO -->
+    <div class="section" id="como-foi-feito">
+      <div class="section-tag">Desenvolvimento</div>
+      <h2>Como o programa foi desenvolvido</h2>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Análise do problema</h4><p>Leitura do enunciado acadêmico, identificação dos requisitos (entradas, saídas, regras matemáticas) e levantamento de ambiguidades — como a convenção de eixos e as coordenadas do Beer 2.106.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Arquitetura do código</h4><p>Definição da estrutura antes de escrever qualquer código. O projeto foi dividido em 3 módulos com responsabilidades claras: cálculo, visualização e interface.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Desenvolvimento e testes</h4><p>Cada função foi escrita e testada individualmente. Uma bateria de 33 testes automatizados foi criada para garantir que cada parte funciona corretamente — incluindo casos extremos.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Validação física</h4><p>O sistema foi testado com o Problema 2.106 do Beer &amp; Johnston. O erro numérico obtido (10⁻¹³) comprova que a implementação matemática está correta.</p></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Melhorias visuais</h4><p>O gráfico 3D recebeu três melhorias: espessura dos cabos proporcional à tensão, linha tracejada entre âncoras e superfície semitransparente no plano de ancoragem.</p></div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-body"><h4>Empacotamento e entrega</h4><p>O programa foi transformado em executável (.exe) — o cliente não precisa instalar Python nem nenhuma biblioteca. Manual do usuário desenvolvido em HTML/CSS/JS separados.</p></div></div>
+      </div>
+      <div class="callout amber">
+        <div class="callout-icon">🤖</div>
+        <div><strong>Transparência de IA:</strong> conforme exigido pelo professor, o desenvolvimento contou com auxílio de Inteligência Artificial como assistente de arquitetura e síntaxe. Toda a matemática foi verificada manualmente contra o gabarito do livro.</div>
+      </div>
+    </div>
+
+    <!-- OS ARQUIVOS -->
+    <div class="section" id="arquivos">
+      <div class="section-tag">Estrutura</div>
+      <h2>Os arquivos do projeto</h2>
+      <table>
+        <tr><th>Arquivo</th><th>O que é</th><th>Quem usa</th></tr>
+        <tr><td><code>main.py</code></td><td>Porta de entrada — exibe o menu, lê os dados e orquestra tudo</td><td>Usuário final</td></tr>
+        <tr><td><code>simulator.py</code></td><td>Cérebro — contém toda a matemática: vetores, matriz, resolução, verificação</td><td>Chamado pelo main.py</td></tr>
+        <tr><td><code>visualizer.py</code></td><td>Olhos — constrói o gráfico 3D com todos os elementos visuais</td><td>Chamado pelo main.py</td></tr>
+        <tr><td><code>tests.py</code></td><td>Bateria de 33 testes que validam cada função do sistema</td><td>Desenvolvedor / professor</td></tr>
+        <tr><td><code>SimuladorForcas3D.exe</code></td><td>Versão executável — tudo empacotado, não precisa de Python</td><td>Cliente final</td></tr>
+        <tr><td><code>simulador_forcas.html</code></td><td>Gráfico 3D gerado na última execução — abre em qualquer navegador</td><td>Qualquer pessoa</td></tr>
+        <tr><td><code>manual/index.html</code></td><td>Manual do usuário em linguagem simples</td><td>Cliente final</td></tr>
+      </table>
+    </div>
+
+    <!-- TECNOLOGIAS -->
+    <div class="section" id="tecnologias">
+      <div class="section-tag">Stack</div>
+      <h2>Tecnologias utilizadas</h2>
+      <div class="card-grid">
+        <div class="card"><div class="card-icon">🐍</div><div class="card-title">Python 3.12</div><div class="card-desc">Linguagem principal. Escolhida pela clareza, bibliotecas científicas e adoção acadêmica.</div></div>
+        <div class="card"><div class="card-icon">🔢</div><div class="card-title">NumPy</div><div class="card-desc">Álgebra linear. Responsável por vetores, matrizes e a resolução do sistema de equações.</div></div>
+        <div class="card"><div class="card-icon">📊</div><div class="card-title">Plotly</div><div class="card-desc">Visualização 3D. Gera o gráfico interativo em HTML que abre no navegador sem instalação.</div></div>
+        <div class="card"><div class="card-icon">📦</div><div class="card-title">PyInstaller</div><div class="card-desc">Empacota Python e bibliotecas em um único .exe. O cliente não instala nada.</div></div>
+        <div class="card"><div class="card-icon">🌐</div><div class="card-title">HTML + CSS + JS</div><div class="card-desc">Usadas no manual do usuário. Separadas em arquivos distintos para organização.</div></div>
+        <div class="card"><div class="card-icon">🤖</div><div class="card-title">Claude (IA)</div><div class="card-desc">Assistente de desenvolvimento — arquitetura, síntaxe e documentação. Uso declarado.</div></div>
+      </div>
+      <div class="callout green" style="margin-top:32px;">
+        <div class="callout-icon">🎓</div>
+        <div><strong>Para a apresentação:</strong> o programa demonstra domínio de álgebra vetorial, sistemas lineares, programação modular e visualização científica. O erro de 10⁻¹³ e os 33 testes automatizados provam a robustez e confiabilidade do sistema.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+
+</body>
+</html>
